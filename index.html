@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title> AUGUST 2026 </title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #369BFF;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>AUGUST 2026</h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 100 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 30 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1> AUGUST CA </h1>
+        <div class="timer-container" id="timer">30:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" id="out-of-text">(Out of 100)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+const baseQuizData = [
+    // ================= 36 BILLS & ACTS 2026 STANDARD MCQS (Q1 - Q36) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0)
+    {
+        qE: "Who introduced the Public Examinations (Prevention of Unfair Means) Amendment Bill, 2026 in Parliament?",
+        qT: "நாடாளுமன்றத்தில் பொதுத் தேர்வுகள் (நியாயமற்ற வழிமுறைகள் தடுப்பு) திருத்த மசோதா, 2026-ஐ அறிமுகப்படுத்தியவர் யார்?",
+        oE: ["Dr. Jitendra Singh", "Amit Shah", "Dharmendra Pradhan", "Piyush Goyal"],
+        oT: ["டாக்டர் ஜிதேந்திர சிங்", "அமித் ஷா", "தர்மேந்திர பிரதான்", "பியூஷ் கோயல்"],
+        a: 0,
+        exp: "Dr. Jitendra Singh (Minister of Personnel, Public Grievances & Pensions) introduced the Bill amending the 2024 Act."
+    },
+    // 2 (a: 1)
+    {
+        qE: "Under the Public Examinations (Prevention of Unfair Means) Amendment Bill, 2026, what is the maximum fine and minimum jail term for organised paper leak syndicates?",
+        qT: "பொதுத் தேர்வுகள் திருத்த மசோதா, 2026-இன் கீழ் வினாத்தாள் கசிவு கும்பல்களுக்கு விதிக்கப்படும் குறைந்தபட்ச சிறைத்தண்டனை மற்றும் அதிகபட்ச அபராதம் என்ன?",
+        oE: ["Minimum 5 years jail and up to ₹5 Crore fine", "Minimum 7 years jail and up to ₹10 Crore fine", "Minimum 3 years jail and up to ₹1 Crore fine", "Minimum 10 years jail and up to ₹50 Lakh fine"],
+        oT: ["குறைந்தபட்சம் 5 ஆண்டுகள் சிறை மற்றும் ₹5 கோடி வரை அபராதம்", "குறைந்தபட்சம் 7 ஆண்டுகள் சிறை மற்றும் ₹10 கோடி வரை அபராதம்", "குறைந்தபட்சம் 3 ஆண்டுகள் சிறை மற்றும் ₹1 கோடி வரை அபராதம்", "குறைந்தபட்சம் 10 ஆண்டுகள் சிறை மற்றும் ₹50 லட்சம் வரை அபராதம்"],
+        a: 1,
+        exp: "Organised crime / paper leak syndicates face a minimum of 7 years in jail and a fine up to ₹10 Crore."
+    },
+    // 3 (a: 2)
+    {
+        qE: "How many provisions across how many Central Acts were amended by the Jan Vishwas (Amendment of Provisions) Bill, 2026 to decriminalise minor offences?",
+        qT: "சிறு குற்றங்களைக் குற்றமற்றதாக்கும் ஜன் விஸ்வாஸ் (திருத்த) மசோதா, 2026-இன் மூலம் எத்தனை மத்தியச் சட்டங்களின் எத்தனை பிரிவுகள் திருத்தப்பட்டன?",
+        oE: ["183 provisions of 42 Central Acts", "500 provisions of 55 Central Acts", "784 provisions of 79 Central Acts", "650 provisions of 60 Central Acts"],
+        oT: ["42 மத்தியச் சட்டங்களின் 183 பிரிவுகள்", "55 மத்தியச் சட்டங்களின் 500 பிரிவுகள்", "79 மத்தியச் சட்டங்களின் 784 பிரிவுகள்", "60 மத்தியச் சட்டங்களின் 650 பிரிவுகள்"],
+        a: 2,
+        exp: "The Jan Vishwas (Amendment of Provisions) Bill, 2026 amended 784 provisions of 79 Central Acts."
+    },
+    // 4 (a: 3)
+    {
+        qE: "The Prevention of Insults to National Honour (Amendment) Bill, 2026 provides legal protection with up to 3 years imprisonment for intentional insult to which song?",
+        qT: "தேசிய கௌரவத்திற்கு அவமதிப்பு தடுப்பு (திருத்த) மசோதா, 2026 எந்தப் பாடலை வேண்டுமென்றே அவமதிப்பவர்களுக்கு 3 ஆண்டுகள் வரை சிறைத்தண்டனை விதிக்கிறது?",
+        oE: ["Sare Jahan Se Achha", "Jana Gana Mana", "Ae Mere Watan Ke Logon", "Vande Mataram"],
+        oT: ["சாரே ஜஹான் சே அச்சா", "ஜன கண மன", "ஏ மேரே வதன் கே லோகோன்", "வந்தே மாதரம்"],
+        a: 3,
+        exp: "Amending the 1971 Act, the Bill grants legal protection to Vande Mataram (from Bankim Chandra Chattopadhyay's Anandmath)."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2)
+    {
+        qE: "Which regulatory body receives statutory status directly answerable to Parliament under the SHANTI Bill, 2025?",
+        qT: "சாந்தி (SHANTI) மசோதா, 2025-இன் கீழ் நாடாளுமன்றத்திற்கு நேரடியாகப் பொறுப்புக்கூறும் சட்டப்பூர்வ அந்தஸ்தைப் பெற்ற ஒழுங்குமுறை அமைப்பு எது?",
+        oE: ["Nuclear Power Corporation of India Ltd", "Department of Atomic Energy", "Atomic Energy Regulatory Board", "Bhabha Atomic Research Centre"],
+        oT: ["இந்திய அணுமின் கழகம்", "அணுசக்தித் துறை", "அணுசக்தி ஒழுங்குமுறை வாரியம்", "பாபா அணு ஆராய்ச்சி மையம்"],
+        a: 2,
+        exp: "The SHANTI Bill, 2025 grants statutory status to the Atomic Energy Regulatory Board (AERB) and targets 100 GW nuclear power by 2047."
+    },
+    // 6 (a: 0)
+    {
+        qE: "How many nuclear reactors does India currently operate across 7 locations, with a total installed capacity of 8.78 GW?",
+        qT: "இந்தியா தற்போது 7 இடங்களில் மொத்தம் 8.78 ஜிகாவாட் நிறுவப்பட்ட திறனுடன் எத்தனை அணு உலைகளை இயக்குகிறது?",
+        oE: ["24 reactors", "18 reactors", "22 reactors", "28 reactors"],
+        oT: ["24 அணு உலைகள்", "18 அணு உலைகள்", "22 அணு உலைகள்", "28 அணு உலைகள்"],
+        a: 0,
+        exp: "India currently operates 24 reactors across 7 locations (Rawatbhata, Kakrapar, Tarapur, Narora, Kalpakkam, Kaiga, and Kudankulam)."
+    },
+    // 7 (a: 3)
+    {
+        qE: "The Sabka Bima, Sabki Raksha (Amendment of Insurance Laws) Bill, 2025 raises the FDI limit in the Indian insurance sector from 74% to what percentage?",
+        qT: "சப்கா பீமா, சப்கி ரக்ஷா மசோதா, 2025 இந்தியக் காப்பீட்டுத் துறையில் அந்நிய நேரடி முதலீட்டு வரம்பை 74%-லிருந்து எத்தனை சதவீதமாக உயர்த்துகிறது?",
+        oE: ["80%", "85%", "90%", "100%"],
+        oT: ["80%", "85%", "90%", "100%"],
+        a: 3,
+        exp: "The Bill raises FDI in insurance from 74% to 100% to achieve the vision of 'Insurance for All by 2047'."
+    },
+    // 8 (a: 1)
+    {
+        qE: "Under the Supreme Court (Number of Judges) Amendment Bill, 2026, what will be the new total sanctioned strength of the Supreme Court including the Chief Justice of India?",
+        qT: "உச்ச நீதிமன்ற (நீதிபதிகள் எண்ணிக்கை) திருத்த மசோதா, 2026-இன் கீழ் தலைமை நீதிபதி உட்பட உச்ச நீதிமன்றத்தின் புதிய மொத்த நீதிபதிகள் எண்ணிக்கை என்ன?",
+        oE: ["34", "38", "36", "40"],
+        oT: ["34", "38", "36", "40"],
+        a: 1,
+        exp: "Amending the 1956 Act, the number of judges (excluding CJI) increases from 33 to 37, making the total strength 38 including the CJI."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1)
+    {
+        qE: "The Insolvency and Bankruptcy Code (IBC), 2016—recently amended by the 2026 Bill—was originally enacted based on the recommendations of which committee?",
+        qT: "சமீபத்தில் 2026 மசோதாவால் திருத்தப்பட்ட 2016 திவால் மற்றும் நொடிப்பு நிலைச் சட்டம் (IBC) எந்தக் குழுவின் பரிந்துரையின் அடிப்படையில் உருவாக்கப்பட்டது?",
+        oE: ["K. Santhanam Committee", "T. K. Vishwanathan Committee", "Rangarajan Committee", "Urjit Patel Committee"],
+        oT: ["கே. சந்தானம் குழு", "டி. கே. விஸ்வநாதன் குழு", "ரங்கராஜன் குழு", "உர்ஜித் படேல் குழு"],
+        a: 1,
+        exp: "The IBC, 2016 was based on the recommendations of T. K. Vishwanathan's Bankruptcy Law Reforms Committee (2015), regulated by IBBI."
+    },
+    // 10 (a: 3)
+    {
+        qE: "Under the Central Armed Police Forces (General Administration) Act, 2026, what percentage of Inspector General (IG) and Director General (DG) posts are reserved for IPS officers respectively?",
+        qT: "மத்திய ஆயுதக் காவல் படைகள் சட்டம், 2026-இன் கீழ் ஐஜி (IG) மற்றும் டிஜி (DG) பதவிகளில் ஐபிஎஸ் அதிகாரிகளுக்கு முறையே எத்தனை சதவீதம் ஒதுக்கப்பட்டுள்ளது?",
+        oE: ["67% and 100%", "25% and 50%", "50% and 67%", "50% and 100%"],
+        oT: ["67% மற்றும் 100%", "25% மற்றும் 50%", "50% மற்றும் 67%", "50% மற்றும் 100%"],
+        a: 3,
+        exp: "Across BSF, CRPF, CISF, ITBP, and SSB: IG reservation is 50%, ADG is at least 67%, and Special DG & DG is 100% for IPS officers."
+    },
+    // 11 (a: 0)
+    {
+        qE: "What major change was introduced by the Transgender Persons (Protection of Rights) Amendment Bill, 2026 passed by Lok Sabha?",
+        qT: "மக்களவையில் நிறைவேற்றப்பட்ட திருநங்கைகள் (உரிமைகள் பாதுகாப்பு) திருத்த மசோதா, 2026 கொண்டுவந்த முக்கிய மாற்றம் என்ன?",
+        oE: ["Removed self-identification of gender and made identity dependent on medical certification", "Granted 10% reservation in Parliament", "Abolished the 2019 Act completely", "Transferred transgender welfare to the Home Ministry"],
+        oT: ["சுய-பாலின அடையாளத்தை நீக்கி மருத்துவச் சான்றிதழை அடிப்படையாக்கியது", "நாடாளுமன்றத்தில் 10% இடஒதுக்கீடு வழங்கியது", "2019 சட்டத்தை முற்றிலும் ரத்து செய்தது", "திருநங்கைகள் நலனை உள்துறை அமைச்சகத்திற்கு மாற்றியது"],
+        a: 0,
+        exp: "Amending the 2019 Act, the Bill removed self-identification (recognised in NALSA Case 2014) and made identity dependent on medical verification."
+    },
+    // 12 (a: 2)
+    {
+        qE: "Which historic Act is merged into the Railways Act, 1989 by the Railways (Amendment) Bill, 2024?",
+        qT: "ரயில்வே (திருத்த) மசோதா, 2024 எந்தப் பழமையான சட்டத்தை 1989 ரயில்வே சட்டத்துடன் இணைக்கிறது?",
+        oE: ["Railway Companies Act, 1929", "Indian Railways Act, 1879", "Railway Board Act, 1905", "Railway Transport Act, 1910"],
+        oT: ["ரயில்வே நிறுவனங்கள் சட்டம், 1929", "இந்திய ரயில்வே சட்டம், 1879", "ரயில்வே வாரியச் சட்டம், 1905", "ரயில்வே போக்குவரத்துச் சட்டம், 1910"],
+        a: 2,
+        exp: "The Railways (Amendment) Bill, 2024 merges the Railway Board Act, 1905 into the Railways Act, 1989."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3)
+    {
+        qE: "On which date did the Promotion and Regulation of Online Gaming Bill, 2025—banning online money games—come into force?",
+        qT: "ஆன்லைன் பண விளையாட்டுகளைத் தடை செய்யும் ஆன்லைன் கேமிங் ஊக்குவிப்பு மற்றும் ஒழுங்குமுறை மசோதா, 2025 எந்தத் தேதியில் நடைமுறைக்கு வந்தது?",
+        oE: ["1 January 2026", "1 April 2026", "1 August 2025", "1 May 2026"],
+        oT: ["ஜனவரி 1, 2026", "ஏப்ரல் 1, 2026", "ஆகஸ்ட் 1, 2025", "மே 1, 2026"],
+        a: 3,
+        exp: "It came into force on 1 May 2026, banning online money games (poker, rummy, fantasy sports) with penalties up to 3 years jail & ₹1 crore fine."
+    },
+    // 14 (a: 2)
+    {
+        qE: "Under the Constitution (130th Amendment) Bill, 2025 introduced by Amit Shah, after how many consecutive days in custody must a PM, CM, or Minister resign or be removed?",
+        qT: "அமித் ஷா அறிமுகப்படுத்திய 130வது அரசியலமைப்புத் திருத்த மசோதா, 2025-இன் கீழ் பிரதமர், முதல்வர் அல்லது அமைச்சர் தொடர்ந்து எத்தனை நாட்கள் காவலில் இருந்தால் பதவி விலக வேண்டும்?",
+        oE: ["15 days", "45 days", "30 days", "60 days"],
+        oT: ["15 நாட்கள்", "45 நாட்கள்", "30 நாட்கள்", "60 நாட்கள்"],
+        a: 2,
+        exp: "The Bill amends Articles 75, 164, and 239AA, mandating resignation or removal after 30 consecutive days in custody."
+    },
+    // 15 (a: 1)
+    {
+        qE: "Under the Banking Laws (Amendment) Act, 2025 (effective 1 August 2025), the tenure of directors in cooperative banks was increased from 8 years to how many years?",
+        qT: "ஆகஸ்ட் 1, 2025 முதல் நடைமுறைக்கு வந்த வங்கிச் சட்டங்கள் (திருத்த) சட்டம், 2025-இன் கீழ் கூட்டுறவு வங்கி இயக்குநர்களின் பதவிக்காலம் 8 ஆண்டுகளிலிருந்து எத்தனை ஆண்டுகளாக உயர்த்தப்பட்டது?",
+        oE: ["9 years", "10 years", "12 years", "15 years"],
+        oT: ["9 ஆண்டுகள்", "10 ஆண்டுகள்", "12 ஆண்டுகள்", "15 ஆண்டுகள்"],
+        a: 1,
+        exp: "It made 19 amendments across 5 major laws, raising cooperative bank director tenure from 8 to 10 years and 'substantial interest' from ₹5 lakhs to ₹2 crore."
+    },
+    // 16 (a: 0)
+    {
+        qE: "Which Section of the original Waqf Act, 1995—which gave Waqf Boards authority to decide whether a property is Waqf—was removed by the Waqf (Amendment) Act, 2025?",
+        qT: "ஒரு சொத்து வக்ஃப் சொத்தா இல்லையா என்பதைத் தீர்மானிக்கும் அதிகாரத்தை வக்ஃப் வாரியத்திற்கு வழங்கிய 1995 சட்டத்தின் எந்தப் பிரிவு 2025 திருத்தச் சட்டத்தால் நீக்கப்பட்டது?",
+        oE: ["Section 40", "Section 30", "Section 50", "Section 20"],
+        oT: ["பிரிவு 40", "பிரிவு 30", "பிரிவு 50", "பிரிவு 20"],
+        a: 0,
+        exp: "Section 40 of the Waqf Act, 1995 was removed; Waqf Boards must now include 2 non-Muslim members and at least 2 women among Muslim members."
+    },
+
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0)
+    {
+        qE: "Which Article of the Indian Constitution governs Financial Bills (Types I and II)?",
+        qT: "இந்திய அரசியலமைப்பின் எந்தப் பிரிவு நிதி மசோதாக்களை (வகை I மற்றும் II) ஒழுங்குபடுத்துகிறது?",
+        oE: ["Article 117", "Article 110", "Article 112", "Article 106"],
+        oT: ["பிரிவு 117", "பிரிவு 110", "பிரிவு 112", "பிரிவு 106"],
+        a: 0,
+        exp: "Article 117 governs Financial Bills—117(1) for Financial Bill (I) and 117(3) for Financial Bill (II)—while Article 110 governs Money Bills."
+    },
+    // 18 (a: 2)
+    {
+        qE: "What is the Fiscal Deficit target as a percentage of GDP set in the Finance Bill 2025?",
+        qT: "2025 நிதி மசோதாவில் மொத்த உள்நாட்டு உற்பத்தியில் (GDP) நிதிப் பற்றாக்குறை இலக்கு எத்தனை சதவீதமாக நிர்ணயிக்கப்பட்டுள்ளது?",
+        oE: ["3.8%", "4.0%", "4.4%", "4.9%"],
+        oT: ["3.8%", "4.0%", "4.4%", "4.9%"],
+        a: 2,
+        exp: "Finance Bill 2025 sets a fiscal deficit target of 4.4% of GDP, abolishes the 6% digital tax on online ads, and estimates total expenditure at ₹50.65 lakh crore."
+    },
+    // 19 (a: 1)
+    {
+        qE: "The Oilfields (Regulation and Development) Amendment Bill, 2024 amends which pre-existing Act?",
+        qT: "எண்ணெய் வயல்கள் (ஒழுங்குமுறை மற்றும் மேம்பாடு) திருத்த மசோதா, 2024 எந்தப் பழைய சட்டத்தைத் திருத்துகிறது?",
+        oE: ["Mines and Minerals Act, 1957", "Oilfields (Regulation and Development) Act, 1948", "Petroleum & Natural Gas Regulatory Act, 2006", "Climate Protection Act, 1986"],
+        oT: ["சுரங்கம் மற்றும் கனிமங்கள் சட்டம், 1957", "எண்ணெய் வயல்கள் (ஒழுங்குமுறை மற்றும் மேம்பாடு) சட்டம், 1948", "பெட்ரோலியம் மற்றும் இயற்கை எரிவாயு ஒழுங்குமுறை சட்டம், 2006", "காலநிலை பாதுகாப்புச் சட்டம், 1986"],
+        a: 1,
+        exp: "Introduced by the Ministry of Petroleum and Natural Gas, it amends the Oilfields (Regulation and Development) Act, 1948."
+    },
+    // 20 (a: 3)
+    {
+        qE: "What is the maximum imprisonment prescribed under the Immigration and Foreigners Bill, 2025 for violations such as overstaying visas?",
+        qT: "விசா காலம் முடிந்தும் தங்குவது போன்ற மீறல்களுக்கு குடியேற்றம் மற்றும் வெளிநாட்டினர் மசோதா, 2025-இன் கீழ் விதிக்கப்படும் அதிகபட்ச சிறைத்தண்டனை எவ்வளவு?",
+        oE: ["2 years", "5 years", "10 years", "7 years"],
+        oT: ["2 ஆண்டுகள்", "5 ஆண்டுகள்", "10 ஆண்டுகள்", "7 ஆண்டுகள்"],
+        a: 3,
+        exp: "Introduced by MoS Home Affairs Nityanand Rai, the Bill prescribes up to 7 years imprisonment and repeals four older Acts (1920, 1939, 1946, and 2000)."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1)
+    {
+        qE: "Which six-decade-old Act is proposed to be replaced by the new Income Tax Bill, 2025 approved by the Union Cabinet?",
+        qT: "மத்திய அமைச்சரவையால் அங்கீகரிக்கப்பட்ட புதிய வருமான வரி மசோதா, 2025 எந்த ஆறு தசாப்த காலப் பழமையான சட்டத்திற்கு மாற்றாகக் கொண்டுவரப்படுகிறது?",
+        oE: ["Wealth Tax Act, 1957", "Income Tax Act, 1961", "Direct Tax Code, 2010", "GST Act, 2017"],
+        oT: ["செல்வ வரிச் சட்டம், 1957", "வருமான வரிச் சட்டம், 1961", "நேரடி வரிச் சட்டம், 2010", "ஜிஎஸ்டி சட்டம், 2017"],
+        a: 1,
+        exp: "The new Income Tax Bill, 2025 will replace the Income Tax Act, 1961."
+    },
+    // 22 (a: 0)
+    {
+        qE: "Who resigned from the post of 14th Vice-President of India on 21 July 2025 due to health reasons?",
+        qT: "உடல்நலக் காரணங்களுக்காக ஜூலை 21, 2025 அன்று இந்தியாவின் 14வது துணைக் குடியரசுத் தலைவர் பதவியிலிருந்து விலகியவர் யார்?",
+        oE: ["Jagdeep Dhankhar", "M. Venkaiah Naidu", "Hamid Ansari", "Krishna Kant"],
+        oT: ["ஜகதீப் தன்கர்", "எம். வெங்கையா நாயுடு", "ஹமீத் அன்சாரி", "கிருஷ்ண காந்த்"],
+        a: 0,
+        exp: "Jagdeep Dhankhar resigned as the 14th Vice-President of India on 21 July 2025."
+    },
+    // 23 (a: 3)
+    {
+        qE: "Which authority will manage the licensing process for aviation personnel under the Bharatiya Vayuyan Vidheyak Bill, 2024 (replacing the Aircraft Act, 1934)?",
+        qT: "பாரதிய வாயுயான் விதேயக் மசோதா, 2024-இன் கீழ் விமானப் பணியாளர்களுக்கான உரிமம் வழங்கும் செயல்முறையை எந்த அமைப்பு நிர்வகிக்கும்?",
+        oE: ["Department of Telecom", "Indian Air Force", "Airports Authority of India", "Directorate General of Civil Aviation"],
+        oT: ["தொலைத்தொடர்புத் துறை", "இந்திய விமானப்படை", "இந்திய விமான நிலைய ஆணையம்", "சிவில் விமானப் போக்குவரத்து இயக்குநரகம்"],
+        a: 3,
+        exp: "The Directorate General of Civil Aviation (DGCA) will now manage aviation personnel licensing, previously handled by the Department of Telecom."
+    },
+    // 24 (a: 2)
+    {
+        qE: "Which institution issued a 'Suo Moto' directive to remove stray dogs in the National Capital Region (NCR)?",
+        qT: "தேசியத் தலைநகர் பகுதியில் (NCR) தெருநாய்களை அகற்றத் தானாக முன்வந்து (Suo Moto) உத்தரவிட்ட அமைப்பு எது?",
+        oE: ["Delhi High Court", "National Green Tribunal", "Supreme Court of India", "Ministry of Home Affairs"],
+        oT: ["டெல்லி உயர் நீதிமன்றம்", "தேசிய பசுமைத் தீர்ப்பாயம்", "இந்திய உச்ச நீதிமன்றம்", "மத்திய உள்துறை அமைச்சகம்"],
+        a: 2,
+        exp: "The Supreme Court of India issued the Suo Moto ('on its own motion') directive."
+    },
+
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3)
+    {
+        qE: "Under the Public Examinations (Prevention of Unfair Means) Amendment Bill, 2026, what is the debarment period and maximum fine for errant exam service providers?",
+        qT: "பொதுத் தேர்வுகள் திருத்த மசோதா, 2026-இன் கீழ் தவறிழைக்கும் தேர்வு சேவை நிறுவனங்களுக்கு விதிக்கப்படும் தடைக்காலம் மற்றும் அதிகபட்ச அபராதம் என்ன?",
+        oE: ["4-year debarment and up to ₹1 Crore fine", "5-year debarment and up to ₹50 Lakh fine", "10-year debarment and up to ₹10 Crore fine", "8-year debarment and up to ₹5 Crore fine"],
+        oT: ["4 ஆண்டுகள் தடை மற்றும் ₹1 கோடி வரை அபராதம்", "5 ஆண்டுகள் தடை மற்றும் ₹50 லட்சம் வரை அபராதம்", "10 ஆண்டுகள் தடை மற்றும் ₹10 கோடி வரை அபராதம்", "8 ஆண்டுகள் தடை மற்றும் ₹5 கோடி வரை அபராதம்"],
+        a: 3,
+        exp: "Exam service providers face an 8-year debarment and a fine of up to ₹5 Crore."
+    },
+    // 26 (a: 1)
+    {
+        qE: "Which Indian nuclear power plant operates 2 VVER reactors with a total installed capacity of 2,000 MW?",
+        qT: "மொத்தம் 2,000 மெகாவாட் திறன் கொண்ட 2 VVER அணு உலைகளை இயக்கும் இந்திய அணுமின் நிலையம் எது?",
+        oE: ["Tarapur", "Kudankulam", "Kakrapar", "Rawatbhata"],
+        oT: ["தாராபூர்", "கூடங்குளம்", "கக்ரபார்", "ராவத்பாட்டா"],
+        a: 1,
+        exp: "Kudankulam in Tamil Nadu operates 2 VVERs with 2,000 MW capacity."
+    },
+    // 27 (a: 2)
+    {
+        qE: "Who introduced the Waqf (Amendment) Bill, 2024 in the Lok Sabha on 8 August 2024?",
+        qT: "ஆகஸ்ட் 8, 2024 அன்று மக்களவையில் வக்ஃப் (திருத்த) மசோதா, 2024-ஐ அறிமுகப்படுத்தியவர் யார்?",
+        oE: ["Amit Shah", "Dr. Jitendra Singh", "Kiren Rijiju", "Nityanand Rai"],
+        oT: ["அமித் ஷா", "டாக்டர் ஜிதேந்திர சிங்", "கிரண் ரிஜிஜு", "நித்யானந்த் ராய்"],
+        a: 2,
+        exp: "Minority Affairs Minister Kiren Rijiju introduced the Waqf (Amendment) Bill, 2024, which became an Act in April 2025."
+    },
+    // 28 (a: 0)
+    {
+        qE: "What is the proposed Capital Expenditure (Capex) for FY 2025–26 highlighted in the Finance Bill 2025?",
+        qT: "2025 நிதி மசோதாவில் 2025–26 நிதியாண்டிற்கான முன்மொழியப்பட்ட மூலதனச் செலவு (Capital Expenditure) எவ்வளவு?",
+        oE: ["₹11.22 Lakh Crore", "₹14.01 Lakh Crore", "₹42.70 Lakh Crore", "₹50.65 Lakh Crore"],
+        oT: ["₹11.22 லட்சம் கோடி", "₹14.01 லட்சம் கோடி", "₹42.70 லட்சம் கோடி", "₹50.65 லட்சம் கோடி"],
+        a: 0,
+        exp: "Proposed Capex is ₹11.22 lakh crore, total expenditure is ₹50.65 lakh crore, tax collection target is ₹42.70 lakh crore, and estimated borrowing is ₹14.01 lakh crore."
+    },
+
+    // Block 8 (2, 3, 0, 1) - 4 Bills + 4 Summits start at Q37
+    // 29 (a: 2)
+    {
+        qE: "Which three insurance laws are amended by the Sabka Bima, Sabki Raksha Bill, 2025?",
+        qT: "சப்கா பீமா, சப்கி ரக்ஷா மசோதா, 2025 எந்த மூன்று காப்பீட்டுச் சட்டங்களைத் திருத்துகிறது?",
+        oE: ["RBI Act 1934, SBI Act 1955, and IRDA Act 1999", "Insurance Act 1938, Banking Regulation Act 1949, and IBC 2016", "Insurance Act 1938, LIC Act 1956, and IRDA Act 1999", "LIC Act 1956, Companies Act 2013, and SEBI Act 1992"],
+        oT: ["ஆர்பிஐ சட்டம் 1934, எஸ்பிஐ சட்டம் 1955 மற்றும் ஐஆர்டிஏ சட்டம் 1999", "காப்பீட்டுச் சட்டம் 1938, வங்கி ஒழுங்குமுறைச் சட்டம் 1949 மற்றும் ஐபிசி 2016", "காப்பீட்டுச் சட்டம் 1938, எல்ஐசி சட்டம் 1956 மற்றும் ஐஆர்டிஏ சட்டம் 1999", "எல்ஐசி சட்டம் 1956, நிறுவனங்கள் சட்டம் 2013 மற்றும் செபி சட்டம் 1992"],
+        a: 2,
+        exp: "It amends the Insurance Act, 1938, the LIC Act, 1956, and the IRDA Act, 1999."
+    },
+    // 30 (a: 3)
+    {
+        qE: "Which nuclear power plant in Rajasthan operates 6 PHWRs with an installed capacity of 1,780 MW?",
+        qT: "ராஜஸ்தானில் 1,780 மெகாவாட் திறன் கொண்ட 6 PHWR அணு உலைகளை இயக்கும் அணுமின் நிலையம் எது?",
+        oE: ["Kakrapar", "Kaiga", "Narora", "Rawatbhata"],
+        oT: ["கக்ரபார்", "கைகா", "நரோரா", "ராவத்பாட்டா"],
+        a: 3,
+        exp: "Rawatbhata (Rajasthan) operates 6 PHWRs with 1,780 MW capacity."
+    },
+    // 31 (a: 0)
+    {
+        qE: "Which of the following Acts is NOT repealed by the Immigration and Foreigners Bill, 2025?",
+        qT: "பின்வரும் எந்தச் சட்டம் குடியேற்றம் மற்றும் வெளிநாட்டினர் மசோதா, 2025-ஆல் ரத்து செய்யப்படவில்லை?",
+        oE: ["Citizenship Act, 1955", "The Passport (Entry into India) Act, 1920", "The Registration of Foreigners Act, 1939", "The Foreigners Act, 1946"],
+        oT: ["குடியுரிமைச் சட்டம், 1955", "கடவுச்சீட்டு (இந்தியா நுழைவு) சட்டம், 1920", "வெளிநாட்டினர் பதிவுச் சட்டம், 1939", "வெளிநாட்டினர் சட்டம், 1946"],
+        a: 0,
+        exp: "The Bill repeals the 1920, 1939, 1946, and 2000 (Carriers Liability) Acts, not the Citizenship Act, 1955."
+    },
+    // 32 (a: 1)
+    {
+        qE: "Under the Banking Laws (Amendment) Act, 2025, the threshold for 'substantial interest' for bank directors was increased from ₹5 lakhs to what amount?",
+        qT: "வங்கிச் சட்டங்கள் (திருத்த) சட்டம், 2025-இன் கீழ் வங்கி இயக்குநர்களுக்கான 'குறிப்பிடத்தக்க பங்கு' வரம்பு ₹5 லட்சத்திலிருந்து எவ்வளவாக உயர்த்தப்பட்டது?",
+        oE: ["₹50 Lakhs", "₹2 Crore", "₹1 Crore", "₹5 Crore"],
+        oT: ["₹50 லட்சம்", "₹2 கோடி", "₹1 கோடி", "₹5 கோடி"],
+        a: 1,
+        exp: "The threshold for substantial interest was raised from ₹5 lakhs to ₹2 crore."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0)
+    {
+        qE: "What is the caretaker of a Waqf property, who must now register property details on a central portal under the Waqf (Amendment) Act, 2025, called?",
+        qT: "வக்ஃப் (திருத்த) சட்டம், 2025-இன் கீழ் மத்திய இணையதளத்தில் சொத்து விவரங்களைப் பதிவு செய்ய வேண்டிய வக்ஃப் சொத்தின் பராமரிப்பாளர் எவ்வாறு அழைக்கப்படுகிறார்?",
+        oE: ["Mutawalli", "Qazi", "Mufti", "Wazir"],
+        oT: ["முத்தவல்லி", "காஜி", "முஃப்தி", "வசீர்"],
+        a: 0,
+        exp: "Mutawallis (caretakers of a waqf) must register property details on the Central Portal."
+    },
+    // 34 (a: 3)
+    {
+        qE: "Which three Articles of the Constitution are amended by the Constitution (130th Amendment) Bill, 2025?",
+        qT: "130வது அரசியலமைப்புத் திருத்த மசோதா, 2025 அரசியலமைப்பின் எந்த மூன்று பிரிவுகளைத் திருத்துகிறது?",
+        oE: ["Articles 52, 63, and 75", "Articles 72, 123, and 161", "Articles 110, 117, and 124", "Articles 75, 164, and 239AA"],
+        oT: ["பிரிவுகள் 52, 63 மற்றும் 75", "பிரிவுகள் 72, 123 மற்றும் 161", "பிரிவுகள் 110, 117 மற்றும் 124", "பிரிவுகள் 75, 164 மற்றும் 239AA"],
+        a: 3,
+        exp: "The 130th Amendment Bill amends Articles 75 (PM/Union Ministers), 164 (CMs/State Ministers), and 239AA (Delhi)."
+    },
+    // 35 (a: 2)
+    {
+        qE: "What is the nuclear power generation target set by India for the year 2047 under the SHANTI Bill, 2025?",
+        qT: "சாந்தி (SHANTI) மசோதா, 2025-இன் கீழ் 2047-ஆம் ஆண்டிற்குள் இந்தியா நிர்ணயித்துள்ள அணுமின் உற்பத்தி இலக்கு என்ன?",
+        oE: ["50 GW", "75 GW", "100 GW", "150 GW"],
+        oT: ["50 ஜிகாவாட்", "75 ஜிகாவாட்", "100 ஜிகாவாட்", "150 ஜிகாவாட்"],
+        a: 2,
+        exp: "India targets 100 GW of nuclear power capacity by 2047."
+    },
+    // 36 (a: 1)
+    {
+        qE: "Which digital tax on online advertisements was abolished in the Finance Bill 2025?",
+        qT: "2025 நிதி மசோதாவில் ஆன்லைன் விளம்பரங்கள் மீதான எத்தனை சதவீத டிஜிட்டல் வரி ரத்து செய்யப்பட்டது?",
+        oE: ["2% digital tax", "6% digital tax", "10% digital tax", "12% digital tax"],
+        oT: ["2% டிஜிட்டல் வரி", "6% டிஜிட்டல் வரி", "10% டிஜிட்டல் வரி", "12% டிஜிட்டல் வரி"],
+        a: 1,
+        exp: "The 6% digital tax on online advertisements was abolished in the Finance Bill 2025."
+    },
+
+    // ================= 44 SUMMITS 2025-2026 STANDARD MCQS (Q37 - Q80) =================
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1)
+    {
+        qE: "Which city hosted the 2nd Bharat Green Hydrogen Summit 2026 organised by FICCI?",
+        qT: "FICCI ஏற்பாடு செய்த 2வது பாரத் பசுமை ஹைட்ரஜன் உச்சிமாநாடு 2026 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Surat", "New Delhi", "Hyderabad", "Pune"],
+        oT: ["சூரத்", "புதுடெல்லி", "ஹைதராபாத்", "புனே"],
+        a: 1,
+        exp: "The 2nd Bharat Green Hydrogen Summit 2026 was held in New Delhi on 23 July 2026 under the theme 'Positioning India as a Global Hydrogen Hub'."
+    },
+    // 38 (a: 2)
+    {
+        qE: "Who chaired the 9th Session of UNCTAD's Intergovernmental Group of Experts (IGE) on Consumer Protection 2026 in Geneva on behalf of India?",
+        qT: "ஜெனீவாவில் நடைபெற்ற UNCTAD நுகர்வோர் பாதுகாப்பு நிபுணர்கள் குழுவின் 9வது அமர்விற்கு இந்தியா சார்பில் தலைமை தாங்கியவர் யார்?",
+        oE: ["Shobha Karandlaje", "Anurag Jain", "Nidhi Khare", "Ashish Khanna"],
+        oT: ["ஷோபா கரந்த்லாஜே", "அனுராக் ஜெயின்", "நிதி காரே", "ஆஷிஷ் கன்னா"],
+        a: 2,
+        exp: "Nidhi Khare (Secretary, Department of Consumer Affairs) chaired the 9th Session of UNCTAD's IGE in Geneva."
+    },
+    // 39 (a: 0)
+    {
+        qE: "Which city in South Korea hosted the 48th Session of the UNESCO World Heritage Committee?",
+        qT: "யுனெஸ்கோ உலகப் பாரம்பரியக் குழுவின் 48வது அமர்வு தென் கொரியாவின் எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Busan", "Seoul", "Incheon", "Daegu"],
+        oT: ["புசான்", "சியோல்", "இஞ்சியோன்", "டேகு"],
+        a: 0,
+        exp: "The 48th Session of the UNESCO World Heritage Committee was held in Busan, South Korea."
+    },
+    // 40 (a: 3)
+    {
+        qE: "Which city in Rajasthan hosted the International Type-1 Diabetes Summit 2026?",
+        qT: "சர்வதேச வகை-1 நீரிழிவு உச்சிமாநாடு 2026 ராஜஸ்தானின் எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Jaipur", "Udaipur", "Bikaner", "Jodhpur"],
+        oT: ["ஜெய்ப்பூர்", "உதய்பூர்", "பிகானேர்", "ஜோத்பூர்"],
+        a: 3,
+        exp: "The International Type-1 Diabetes Summit 2026 was held in Jodhpur, Rajasthan."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2)
+    {
+        qE: "What was the theme of the 10th India Mobile Congress (IMC) 2026 held at Yashobhoomi, New Delhi?",
+        qT: "புதுடெல்லி யஷோபூமியில் நடைபெற்ற 10வது இந்திய மொபைல் காங்கிரஸ் (IMC) 2026-இன் கருப்பொருள் என்ன?",
+        oE: ["Innovate to Transform", "Digital India", "Scale Without Boundaries", "Technology For All"],
+        oT: ["மாற்றத்திற்கான புத்தாக்கம்", "டிஜிட்டல் இந்தியா", "எல்லைகளற்ற விரிவாக்கம் (Scale Without Boundaries)", "அனைவருக்கும் தொழில்நுட்பம்"],
+        a: 2,
+        exp: "Unveiled by Communications Minister Jyotiraditya M. Scindia, the theme of IMC 2026 was 'Scale Without Boundaries'."
+    },
+    // 42 (a: 0)
+    {
+        qE: "Which city hosted the 29th National Conference on e-Governance (NCeG) 2026 organised by MeitY?",
+        qT: "மத்திய மின்னணு மற்றும் தகவல் தொழில்நுட்ப அமைச்சகம் (MeitY) ஏற்பாடு செய்த 29வது தேசிய மின்-ஆளுமை மாநாடு 2026 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Jaipur", "Bhopal", "New Delhi", "Ahmedabad"],
+        oT: ["ஜெய்ப்பூர்", "போபால்", "புதுடெல்லி", "அகமதாபாத்"],
+        a: 0,
+        exp: "The 29th NCeG 2026 was held in Jaipur, Rajasthan under the theme 'Viksit Bharat 2047: AI-Enabled, Data-Driven and Secure Digital Governance'."
+    },
+    // 43 (a: 1)
+    {
+        qE: "Who are the CEO and Vice Chairman of NITI Aayog respectively as noted during its 11th Governing Council Meeting?",
+        qT: "நிதி ஆயோக்கின் 11வது ஆட்சிமன்றக் குழுக் கூட்டத்தின்போது குறிப்பிடப்பட்ட அதன் தலைமைச் செயல் அதிகாரி மற்றும் துணைத் தலைவர் முறையே யார்?",
+        oE: ["Ashok Kumar Lahiri and Anurag Jain", "Anurag Jain and Ashok Kumar Lahiri", "B. V. R. Subrahmanyam and Suman Bery", "Amitabh Kant and Rajiv Kumar"],
+        oT: ["அசோக் குமார் லாஹிரி மற்றும் அனுராக் ஜெயின்", "அனுராக் ஜெயின் மற்றும் அசோக் குமார் லாஹிரி", "பி. வி. ஆர். சுப்பிரமணியம் மற்றும் சுமன் பெரி", "அமிதாப் காந்த் மற்றும் ராஜீவ் குமார்"],
+        a: 1,
+        exp: "Anurag Jain is the CEO and Ashok Kumar Lahiri is the Vice Chairman of NITI Aayog, chaired by PM Narendra Modi."
+    },
+    // 44 (a: 3)
+    {
+        qE: "Who led India's delegation at the 114th International Labour Conference (ILC) 2026 held in Geneva?",
+        qT: "ஜெனீவாவில் நடைபெற்ற 114வது சர்வதேச தொழிலாளர் மாநாடு 2026-இல் இந்தியக் குழுவிற்குத் தலைமை தாங்கியவர் யார்?",
+        oE: ["Nidhi Khare", "Dr. S. Jaishankar", "Mansukh Mandaviya", "Shobha Karandlaje"],
+        oT: ["நிதி காரே", "டாக்டர் எஸ். ஜெய்சங்கர்", "மன்சுக் மாண்டவியா", "ஷோபா கரந்த்லாஜே"],
+        a: 3,
+        exp: "MoS Shobha Karandlaje led India's delegation at the 114th ILC in Geneva (as well as the 11th BRICS Labour & Employment Ministers' Meeting in Brasília)."
+    },
+
+    // Block 12 (3, 0, 2, 1)
+    // 45 (a: 3)
+    {
+        qE: "Which French city hosted the 52nd G7 Summit 2026 chaired by President Emmanuel Macron?",
+        qT: "அதிபர் இமானுவேல் மேக்ரான் தலைமையில் நடைபெற்ற 52வது ஜி7 உச்சிமாநாடு 2026 பிரான்ஸின் எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Paris", "Lyon", "Marseille", "Évian"],
+        oT: ["பாரிஸ்", "லியோன்", "மார்சேய்", "எவியன் (Évian)"],
+        a: 3,
+        exp: "The 52nd G7 Summit 2026 was held in Évian, France, with PM Narendra Modi attending as Chief Guest from India; the 53rd G7 Summit (2027) will be hosted by the USA."
+    },
+    // 46 (a: 0)
+    {
+        qE: "Which Indian city hosted India's first and largest National AI & Digital Water Summit 2026?",
+        qT: "இந்தியாவின் முதல் மற்றும் மிகப்பெரிய தேசிய செயற்கை நுண்ணறிவு & டிஜிட்டல் நீர் உச்சிமாநாடு 2026 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Bengaluru", "Hyderabad", "Chennai", "Pune"],
+        oT: ["பெங்களூரு", "ஹைதராபாத்", "சென்னை", "புனே"],
+        a: 0,
+        exp: "The National AI & Digital Water Summit 2026 was held in Bengaluru, Karnataka."
+    },
+    // 47 (a: 2)
+    {
+        qE: "Who was the Chief Guest at the 11th edition of the Raisina Dialogue 2026 held in New Delhi?",
+        qT: "புதுடெல்லியில் நடைபெற்ற 11வது ரைசினா உரையாடல் 2026-இன் தலைமை விருந்தினர் யார்?",
+        oE: ["Emmanuel Macron", "Cyril Ramaphosa", "Alexander Stubb", "Anwar Ibrahim"],
+        oT: ["இமானுவேல் மேக்ரான்", "சிரில் ராமபோசா", "அலெக்சாண்டர் ஸ்டப்", "அன்வர் இப்ராஹிம்"],
+        a: 2,
+        exp: "Finland President Alexander Stubb was the Chief Guest at the 11th Raisina Dialogue 2026 (Theme: 'Samskara – Assertion, Accommodation, Advancement')."
+    },
+    // 48 (a: 1)
+    {
+        qE: "Which country hosted the 9th Indian Ocean Conference 2026 in Port Louis?",
+        qT: "போர்ட் லூயிஸில் நடைபெற்ற 9வது இந்தியப் பெருங்கடல் மாநாடு 2026-ஐ நடத்திய நாடு எது?",
+        oE: ["Sri Lanka", "Mauritius", "Maldives", "Indonesia"],
+        oT: ["இலங்கை", "மொரீஷியஸ்", "மாலத்தீவு", "இந்தோனேசியா"],
+        a: 1,
+        exp: "Port Louis, Mauritius hosted the 9th Indian Ocean Conference 2026 (Theme: 'Collective Stewardship for Indian Ocean Governance')."
+    },
+
+    // Block 13 (0, 1, 3, 2)
+    // 49 (a: 0)
+    {
+        qE: "Where is the headquarters of the International Big Cat Alliance (IBCA), which focuses on conserving 7 big cat species?",
+        qT: "7 பெரிய பூனை இனங்களைப் பாதுகாப்பதில் கவனம் செலுத்தும் சர்வதேச பெரிய பூனைகள் கூட்டணியின் (IBCA) தலைமையகம் எங்கு உள்ளது?",
+        oE: ["New Delhi", "Nairobi", "Geneva", "Brasília"],
+        oT: ["புதுடெல்லி", "நைரோபி", "ஜெனீவா", "பிரேசிலியா"],
+        a: 0,
+        exp: "IBCA is headquartered in New Delhi and focuses on conserving Tiger, Lion, Leopard, Snow Leopard, Cheetah, Jaguar, and Puma."
+    },
+    // 50 (a: 1)
+    {
+        qE: "Which French city hosted the One Health Summit 2026 on 6–7 April 2026?",
+        qT: "ஏப்ரல் 6–7, 2026 அன்று நடைபெற்ற ஒன் ஹெல்த் உச்சிமாநாடு 2026 பிரான்ஸின் எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Paris", "Lyon", "Évian", "Brussels"],
+        oT: ["பாரிஸ்", "லியோன்", "எவியன்", "பிரஸ்ஸல்ஸ்"],
+        a: 1,
+        exp: "The One Health Summit 2026 was held in Lyon, France."
+    },
+    // 51 (a: 3)
+    {
+        qE: "Which city will host the next AI Impact Summit in 2027, following India's hosting of the AI Impact Summit 2026 at Bharat Mandapam?",
+        qT: "இந்தியா பாரத் மண்டபத்தில் நடத்திய ஏஐ இம்பாக்ட் உச்சிமாநாடு 2026-ஐ தொடர்ந்து, 2027-ஆம் ஆண்டின் உச்சிமாநாடு எந்த நகரத்தில் நடைபெறும்?",
+        oE: ["Paris, France", "Tokyo, Japan", "New York, USA", "Geneva, Switzerland"],
+        oT: ["பாரிஸ், பிரான்ஸ்", "டோக்கியோ, ஜப்பான்", "நியூயார்க், அமெரிக்கா", "ஜெனீவா, சுவிட்சர்லாந்து"],
+        a: 3,
+        exp: "Following New Delhi (2026, Theme: 'Sarvajan Hitaya, Sarvajan Sukhaya'), the 2027 AI Impact Summit will be held in Geneva, Switzerland."
+    },
+    // 52 (a: 2)
+    {
+        qE: "Which city hosted the World Government Summit (WGS) 2026 under the theme 'Shaping Future Governments'?",
+        qT: "'எதிர்கால அரசாங்கங்களை வடிவமைத்தல்' என்ற கருப்பொருளில் உலக அரசாங்க உச்சிமாநாடு (WGS) 2026 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Riyadh", "Doha", "Dubai", "Abu Dhabi"],
+        oT: ["ரியாத்", "தோஹா", "துபாய்", "அபுதாபி"],
+        a: 2,
+        exp: "Dubai, UAE hosted the World Government Summit 2026 (as well as Gulfood 2026 and the 11th World Green Economy Summit)."
+    },
+
+    // Block 14 (1, 3, 2, 0)
+    // 53 (a: 1)
+    {
+        qE: "What was the official theme of PLASTINDIA 2026 held at Bharat Mandapam, New Delhi?",
+        qT: "புதுடெல்லி பாரத் மண்டபத்தில் நடைபெற்ற பிளாஸ்ட்இந்தியா 2026 கண்காட்சியின் அதிகாரப்பூர்வ கருப்பொருள் என்ன?",
+        oE: ["Bharat First", "Bharat Next", "Make in India", "Plastic Future"],
+        oT: ["பாரத் ஃபர்ஸ்ட்", "பாரத் நெக்ஸ்ட்", "மேக் இன் இந்தியா", "பிளாஸ்டிக் எதிர்காலம்"],
+        a: 1,
+        exp: "The official theme of PLASTINDIA 2026 was 'Bharat Next'."
+    },
+    // 54 (a: 3)
+    {
+        qE: "What was the theme of the 56th World Economic Forum (WEF) Annual Meeting 2026 held in Davos, Switzerland?",
+        qT: "சுவிட்சர்லாந்தின் தாவோஸில் நடைபெற்ற 56வது உலகப் பொருளாதார மன்றத்தின் (WEF) 2026 ஆண்டுக் கூட்டத்தின் கருப்பொருள் என்ன?",
+        oE: ["Shaping Future Governments", "Restoring Land, Restoring Hope", "Solidarity, Equality, Sustainability", "A Spirit of Dialogue"],
+        oT: ["எதிர்கால அரசாங்கங்களை வடிவமைத்தல்", "நிலத்தை மீட்டெடுத்தல், நம்பிக்கையை மீட்டெடுத்தல்", "ஒற்றுமை, சமத்துவம், நிலைத்தன்மை", "உரையாடலின் உணர்வு (A Spirit of Dialogue)"],
+        a: 3,
+        exp: "The 56th WEF Annual Meeting in Davos was held under the theme 'A Spirit of Dialogue'."
+    },
+    // 55 (a: 2)
+    {
+        qE: "Which state hosted the National Textiles Ministers Conference 2026 in Guwahati?",
+        qT: "குவஹாத்தியில் நடைபெற்ற தேசிய ஜவுளி அமைச்சர்கள் மாநாடு 2026-ஐ நடத்திய மாநிலம் எது?",
+        oE: ["Gujarat", "West Bengal", "Assam", "Kerala"],
+        oT: ["குஜராத்", "மேற்கு வங்காளம்", "அசாம்", "கேரளா"],
+        a: 2,
+        exp: "Guwahati, Assam hosted the National Textiles Ministers Conference 2026."
+    },
+    // 56 (a: 0)
+    {
+        qE: "Which country was named 'Country of the Year' at BIOFACH 2026, the world's largest organic food trade fair in Nuremberg, Germany?",
+        qT: "ஜெர்மனியின் நியூரம்பெர்க்கில் நடைபெற்ற உலகின் மிகப்பெரிய இயற்கை உணவு வர்த்தகக் கண்காட்சியான BIOFACH 2026-இல் 'ஆண்டின் சிறந்த நாடு' எனப் பெயரிடப்பட்ட நாடு எது?",
+        oE: ["India", "Brazil", "Germany", "Australia"],
+        oT: ["இந்தியா", "பிரேசில்", "ஜெர்மனி", "ஆஸ்திரேலியா"],
+        a: 0,
+        exp: "India (participation led by APEDA) was named 'Country of the Year' at BIOFACH 2026."
+    },
+
+    // Block 15 (2, 1, 0, 3)
+    // 57 (a: 2)
+    {
+        qE: "Which state won the 'Best State for Promotion of Aviation and Ecosystem' award at Wings India 2026 held at Begumpet Airport, Hyderabad?",
+        qT: "ஹைதராபாத் பேகம்பேட் விமான நிலையத்தில் நடைபெற்ற விங்ஸ் இந்தியா 2026-இல் விமானப் போக்குவரத்து மேம்பாட்டிற்கான சிறந்த மாநில விருதை வென்ற மாநிலம் எது?",
+        oE: ["Himachal Pradesh", "Sikkim", "Uttarakhand", "Arunachal Pradesh"],
+        oT: ["இமாச்சலப் பிரதேசம்", "சிக்கிம்", "உத்தரகாண்ட்", "அருணாச்சலப் பிரதேசம்"],
+        a: 2,
+        exp: "Uttarakhand won the 'Best State for Promotion of Aviation and Ecosystem' award at Wings India 2026."
+    },
+    // 58 (a: 1)
+    {
+        qE: "Where was the 11th India International Science Festival (IISF) 2025 held under the theme 'Vigyan Se Samruddhi: For Aatmanirbhar Bharat'?",
+        qT: "'விஞ்ஞானம் மூலம் வளம்: தற்சார்பு பாரதம்' என்ற கருப்பொருளில் 11வது இந்திய சர்வதேச அறிவியல் திருவிழா (IISF) 2025 எங்கு நடைபெற்றது?",
+        oE: ["Mumbai, Maharashtra", "Panchkula, Haryana", "Bengaluru, Karnataka", "Kolkata, West Bengal"],
+        oT: ["மும்பை, மகாராஷ்டிரா", "பஞ்ச்குலா, ஹரியானா", "பெங்களூரு, கர்நாடகா", "கொல்கத்தா, மேற்கு வங்காளம்"],
+        a: 1,
+        exp: "The 11th IISF 2025 was held in Panchkula, Haryana."
+    },
+    // 59 (a: 0)
+    {
+        qE: "Which city hosted the 60th All India Conference of Directors General and Inspectors General of Police (DGP/IGP) chaired by PM Modi?",
+        qT: "பிரதமர் மோடி தலைமையில் நடைபெற்ற 60வது அகில இந்திய டிஜிபி/ஐஜிபி மாநாடு எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Nawa Raipur, Chhattisgarh", "Bhopal, Madhya Pradesh", "Nagpur, Maharashtra", "Ranchi, Jharkhand"],
+        oT: ["நவா ராய்ப்பூர், சத்தீஸ்கர்", "போபால், மத்தியப் பிரதேசம்", "நாக்பூர், மகாராஷ்டிரா", "ராஞ்சி, ஜார்க்கண்ட்"],
+        a: 0,
+        exp: "The 60th DGP/IGP Conference was held in Nawa Raipur, Chhattisgarh under the theme 'Viksit Bharat: Security Dimensions'."
+    },
+    // 60 (a: 3)
+    {
+        qE: "Which city hosted the Inaugural Earth Summit 2025–26 jointly organised by NABARD and IAMAI?",
+        qT: "நபார்டு மற்றும் IAMAI இணைந்து நடத்திய முதலாவது பூமி உச்சிமாநாடு 2025–26 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Mumbai", "New Delhi", "Chennai", "Hyderabad"],
+        oT: ["மும்பை", "புதுடெல்லி", "சென்னை", "ஹைதராபாத்"],
+        a: 3,
+        exp: "The 1st Earth Summit 2025–26 was held in Hyderabad (2nd in Gandhinagar, 3rd in New Delhi)."
+    },
+
+    // Block 16 (3, 2, 1, 0)
+    // 61 (a: 3)
+    {
+        qE: "Which city hosted the 20th G20 Summit 2025, the first G20 Summit ever held on the African continent?",
+        qT: "ஆப்பிரிக்கக் கண்டத்தில் முதல் முறையாக நடைபெற்ற 20வது ஜி20 உச்சிமாநாடு 2025 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Nairobi, Kenya", "Cairo, Egypt", "Cape Town, South Africa", "Johannesburg, South Africa"],
+        oT: ["நைரோபி, கென்யா", "கெய்ரோ, எகிப்து", "கேப் டவுன், தென்னாப்பிரிக்கா", "ஜோகன்னஸ்பர்க், தென்னாப்பிரிக்கா"],
+        a: 3,
+        exp: "Johannesburg, South Africa hosted the 20th G20 Summit 2025 under the theme 'Solidarity, Equality, Sustainability', where Mission 300 was announced."
+    },
+    // 62 (a: 2)
+    {
+        qE: "Which city hosted the 30th CII Partnership Summit 2025 inaugurated by Vice-President C. P. Radhakrishnan?",
+        qT: "துணைக் குடியரசுத் தலைவர் சி. பி. ராதாகிருஷ்ணன் தொடங்கி வைத்த 30வது CII கூட்டாண்மை உச்சிமாநாடு 2025 எங்கு நடைபெற்றது?",
+        oE: ["New Delhi", "Mumbai", "Visakhapatnam", "Chennai"],
+        oT: ["புதுடெல்லி", "மும்பை", "விசாகப்பட்டினம்", "சென்னை"],
+        a: 2,
+        exp: "Visakhapatnam hosted the 30th CII Partnership Summit 2025 under the theme 'Technology, Trust & Trade: Navigating the New Geoeconomic Order'."
+    },
+    // 63 (a: 1)
+    {
+        qE: "Which country will host the COP31 Climate Summit in 2026?",
+        qT: "2026-ஆம் ஆண்டில் COP31 காலநிலை உச்சிமாநாட்டை எந்த நாடு நடத்தவுள்ளது?",
+        oE: ["Brazil", "Turkey", "India", "Japan"],
+        oT: ["பிரேசில்", "துருக்கி", "இந்தியா", "ஜப்பான்"],
+        a: 1,
+        exp: "Turkey will host COP31 in 2026, following COP30 held in Belém, Brazil in November 2025."
+    },
+    // 64 (a: 0)
+    {
+        qE: "What annual climate finance target by 2035 was committed under the Belém Package at COP30 in Brazil?",
+        qT: "பிரேசிலில் நடைபெற்ற COP30 மாநாட்டின் பெலெம் தொகுப்பின் கீழ் 2035-க்குள் ஆண்டுதோறும் எவ்வளவு காலநிலை நிதி திரட்ட உறுதியளிக்கப்பட்டது?",
+        oE: ["$1.3 Trillion", "$500 Billion", "$300 Billion", "$2.5 Trillion"],
+        oT: ["1.3 டிரில்லியன் டாலர்", "500 பில்லியன் டாலர்", "300 பில்லியன் டாலர்", "2.5 டிரில்லியன் டாலர்"],
+        a: 0,
+        exp: "Countries committed to raising $1.3 trillion every year by 2035 and created the Tropical Forests Forever Facility (20% funds for indigenous communities)."
+    },
+
+    // Block 17 (0, 2, 3, 1)
+    // 65 (a: 0)
+    {
+        qE: "Which country became the 11th member of ASEAN?",
+        qT: "ஆசியான் (ASEAN) அமைப்பின் 11வது உறுப்பு நாடாக இணைந்த நாடு எது?",
+        oE: ["East Timor", "Sri Lanka", "Papua New Guinea", "Australia"],
+        oT: ["கிழக்கு திமோர்", "இலங்கை", "பப்புவா நியூ கினியா", "ஆஸ்திரேலியா"],
+        a: 0,
+        exp: "East Timor (Capital: Dili) became the 11th member of ASEAN (headquartered in Jakarta, Indonesia)."
+    },
+    // 66 (a: 2)
+    {
+        qE: "Which city hosted the 22nd All India TDS Conference 2025 organised by CBDT?",
+        qT: "மத்திய நேரடி வரிகள் வாரியம் (CBDT) ஏற்பாடு செய்த 22வது அகில இந்திய TDS மாநாடு 2025 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Jaipur", "Lucknow", "Bhopal", "Indore"],
+        oT: ["ஜெய்ப்பூர்", "லக்னோ", "போபால்", "இந்தூர்"],
+        a: 2,
+        exp: "Bhopal, Madhya Pradesh hosted the 22nd All India TDS Conference 2025."
+    },
+    // 67 (a: 3)
+    {
+        qE: "Where is the headquarters of the International Solar Alliance (ISA), whose 8th Assembly was held at Bharat Mandapam, New Delhi?",
+        qT: "புதுடெல்லி பாரத் மண்டபத்தில் 8வது மாநாட்டை நடத்திய சர்வதேச சூரிய சக்தி கூட்டணியின் (ISA) தலைமையகம் எங்கு உள்ளது?",
+        oE: ["Paris", "New Delhi", "Dubai", "Gurugram"],
+        oT: ["பாரிஸ்", "புதுடெல்லி", "துபாய்", "குருகிராம்"],
+        a: 3,
+        exp: "ISA (founded 2015, DG: Ashish Khanna) is headquartered in Gurugram, Haryana."
+    },
+    // 68 (a: 1)
+    {
+        qE: "Which city hosted the 16th Armed Forces Conference inaugurated by PM Narendra Modi under the theme 'Year of Reforms – Transformation for the Future'?",
+        qT: "பிரதமர் நரேந்திர மோடி தொடங்கி வைத்த 16வது ஆயுதப் படைகள் மாநாடு எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Pune", "Kolkata", "New Delhi", "Hyderabad"],
+        oT: ["புனே", "கொல்கத்தா", "புதுடெல்லி", "ஹைதராபாத்"],
+        a: 1,
+        exp: "The 16th Armed Forces Conference was held in Kolkata."
+    },
+
+    // Block 18 (1, 0, 2, 3)
+    // 69 (a: 1)
+    {
+        qE: "Which city hosted the 68th Commonwealth Parliamentary Conference 2025, where the Indian delegation was led by Lok Sabha Speaker Om Birla?",
+        qT: "மக்களவைத் தலைவர் ஓம் பிர்லா தலைமையிலான இந்தியக் குழு பங்கேற்ற 68வது காமன்வெல்த் நாடாளுமன்ற மாநாடு 2025 எங்கு நடைபெற்றது?",
+        oE: ["London, UK", "Bridgetown, Barbados", "Ottawa, Canada", "New Delhi, India"],
+        oT: ["லண்டன், இங்கிலாந்து", "பிரிட்ஜ்டவுன், பார்படாஸ்", "ஒட்டாவா, கனடா", "புதுடெல்லி, இந்தியா"],
+        a: 1,
+        exp: "Bridgetown, Barbados hosted the 68th Commonwealth Parliamentary Conference 2025."
+    },
+    // 70 (a: 0)
+    {
+        qE: "In which Indian city will India host the 5th Coast Guard Global Summit in 2027?",
+        qT: "2027-ஆம் ஆண்டில் 5வது கடலோரக் காவல்படை உலகளாவிய உச்சிமாநாட்டை இந்தியா எந்த நகரத்தில் நடத்தவுள்ளது?",
+        oE: ["Chennai", "Mumbai", "Kolkata", "New Delhi"],
+        oT: ["சென்னை", "மும்பை", "கொல்கத்தா", "புதுடெல்லி"],
+        a: 0,
+        exp: "India will host the 5th Coast Guard Global Summit 2027 in Chennai."
+    },
+    // 71 (a: 2)
+    {
+        qE: "Which city hosted the Global Spiritual Tourism Conclave 2025?",
+        qT: "உலகளாவிய ஆன்மீக சுற்றுலா மாநாடு 2025 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Varanasi", "Haridwar", "Ujjain", "Ayodhya"],
+        oT: ["வாரணாசி", "ஹரித்வார்", "உஜ்ஜைன்", "அயோத்தி"],
+        a: 2,
+        exp: "Ujjain hosted the Global Spiritual Tourism Conclave 2025, while Varanasi hosted the Youth Spiritual Summit 2025."
+    },
+    // 72 (a: 3)
+    {
+        qE: "Which country hosted the 2025 NATO Summit in The Hague?",
+        qT: "தி ஹேக் நகரில் நடைபெற்ற 2025 நேட்டோ உச்சிமாநாட்டை நடத்திய நாடு எது?",
+        oE: ["Turkey", "USA", "France", "Netherlands"],
+        oT: ["துருக்கி", "அமெரிக்கா", "பிரான்ஸ்", "நெதர்லாந்து"],
+        a: 3,
+        exp: "The Hague, Netherlands hosted the 2025 NATO Summit; NATO has 32 members with Sweden as the 32nd member."
+    },
+
+    // Block 19 (3, 1, 0, 2)
+    // 73 (a: 3)
+    {
+        qE: "Which city hosted India's first National Conference of Urban Local Body Chairpersons inaugurated by Om Birla?",
+        qT: "ஓம் பிர்லா தொடங்கி வைத்த இந்தியாவின் முதல் நகர்ப்புற உள்ளாட்சி அமைப்புத் தலைவர்களின் தேசிய மாநாடு எங்கு நடைபெற்றது?",
+        oE: ["Hyderabad", "Lucknow", "Ahmedabad", "Gurugram"],
+        oT: ["ஹைதராபாத்", "லக்னோ", "அகமதாபாத்", "குருகிராம்"],
+        a: 3,
+        exp: "Gurugram hosted India's first National Conference of Urban Local Body Chairpersons."
+    },
+    // 74 (a: 1)
+    {
+        qE: "Where was the 20th Session of the United Nations Forum on Forests (UNFF20) held?",
+        qT: "ஐக்கிய நாடுகள் காடுகள் மன்றத்தின் 20வது அமர்வு (UNFF20) எங்கு நடைபெற்றது?",
+        oE: ["Geneva", "New York", "Rome", "Nairobi"],
+        oT: ["ஜெனீவா", "நியூயார்க்", "ரோம்", "நைரோபி"],
+        a: 1,
+        exp: "UNFF20 was held in New York."
+    },
+    // 75 (a: 0)
+    {
+        qE: "Which country hosted the 6th BIMSTEC Summit 2025 in Bangkok, where India introduced the BODHI program and Bangkok Vision 2030 was adopted?",
+        qT: "இந்தியா BODHI திட்டத்தை அறிமுகப்படுத்திய 6வது பிம்ஸ்டெக் உச்சிமாநாடு 2025-ஐ பாங்காக்கில் நடத்திய நாடு எது?",
+        oE: ["Thailand", "India", "Laos", "Sri Lanka"],
+        oT: ["தாய்லாந்து", "இந்தியா", "லாவோஸ்", "இலங்கை"],
+        a: 0,
+        exp: "Bangkok, Thailand hosted the 6th BIMSTEC Summit 2025 under the theme 'BIMSTEC: Prosperous, Resilient, and Open'."
+    },
+    // 76 (a: 2)
+    {
+        qE: "Which Indian city hosted the 46th Antarctic Treaty Consultative Meeting?",
+        qT: "46வது அண்டார்டிக் ஒப்பந்த ஆலோசனைக் கூட்டம் இந்தியாவின் எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["New Delhi", "Chennai", "Kochi", "Mumbai"],
+        oT: ["புதுடெல்லி", "சென்னை", "கொச்சி", "மும்பை"],
+        a: 2,
+        exp: "Kochi, Kerala hosted the 46th Antarctic Treaty Consultative Meeting; India's research stations in Antarctica are Maitri (1989) and Bharati (2012)."
+    },
+
+    // Block 20 (2, 3, 1, 0)
+    // 77 (a: 2)
+    {
+        qE: "Which country hosted the first I2U2 Vice-Ministerial Meeting to discuss investment opportunities?",
+        qT: "முதலீட்டு வாய்ப்புகளைப் பற்றி விவாதிக்க முதலாவது I2U2 துணை-அமைச்சர்கள் கூட்டத்தை நடத்திய நாடு எது?",
+        oE: ["India", "Israel", "UAE", "USA"],
+        oT: ["இந்தியா", "இஸ்ரேல்", "ஐக்கிய அரபு அமீரகம்", "அமெரிக்கா"],
+        a: 2,
+        exp: "The UAE hosted the first I2U2 (India, Israel, UAE, USA—also called 'West Asian Quad') Vice-Ministerial Meeting."
+    },
+    // 78 (a: 3)
+    {
+        qE: "Which country hosted the 23rd Indian Ocean Rim Association (IORA) Council of Ministers Meeting?",
+        qT: "23வது இந்தியப் பெருங்கடல் விளிம்பு சங்கத்தின் (IORA) அமைச்சர்கள் குழுக் கூட்டத்தை நடத்திய நாடு எது?",
+        oE: ["Bangladesh", "India", "Philippines", "Sri Lanka"],
+        oT: ["வங்காளதேசம்", "இந்தியா", "பிலிப்பைன்ஸ்", "இலங்கை"],
+        a: 3,
+        exp: "Sri Lanka hosted the 23rd IORA Council of Ministers Meeting; IORA has 23 members and is headquartered in Ebene, Mauritius."
+    },
+    // 79 (a: 1)
+    {
+        qE: "Where was the 1st edition of the India International Conference on Democracy and Election Management (IICDEM-2026) hosted by the Election Commission of India?",
+        qT: "இந்தியத் தேர்தல் ஆணையத்தால் நடத்தப்பட்ட முதலாவது IICDEM-2026 மாநாடு எங்கு நடைபெற்றது?",
+        oE: ["Pune", "New Delhi", "Surat", "Hyderabad"],
+        oT: ["புனே", "புதுடெல்லி", "சூரத்", "ஹைதராபாத்"],
+        a: 1,
+        exp: "IICDEM-2026 was held at Bharat Mandapam, New Delhi."
+    },
+    // 80 (a: 0)
+    {
+        qE: "Which city hosted the 17th BRICS Summit 2025 chaired by Brazilian President Luiz Inácio Lula da Silva?",
+        qT: "பிரேசில் அதிபர் லூலா டா சில்வா தலைமையில் நடைபெற்ற 17வது பிரிக்ஸ் உச்சிமாநாடு 2025 எந்த நகரத்தில் நடைபெற்றது?",
+        oE: ["Rio de Janeiro, Brazil", "Brasília, Brazil", "New Delhi, India", "Johannesburg, South Africa"],
+        oT: ["ரியோ டி ஜெனிரோ, பிரேசில்", "பிரேசிலியா, பிரேசில்", "புதுடெல்லி, இந்தியா", "ஜோகன்னஸ்பர்க், தென்னாப்பிரிக்கா"],
+        a: 0,
+        exp: "Rio de Janeiro, Brazil hosted the 17th BRICS Summit 2025."
+    },
+
+    // ================= 20 STATEMENT-BASED QUESTIONS (Q81 - Q100) =================
+    // Block 21 (0, 1, 2, 3) - Bills & Acts (4)
+    // 81 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Under the Waqf (Amendment) Act, 2025, Waqf Boards must include two non-Muslim members.\n2. Under the Waqf (Amendment) Act, 2025, there is no mandatory representation for women in Waqf Boards.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வக்ஃப் (திருத்த) சட்டம், 2025-இன் கீழ் வக்ஃப் வாரியங்களில் இரு முஸ்லிம் அல்லாத உறுப்பினர்கள் இடம்பெற வேண்டும்.\n2. வக்ஃப் (திருத்த) சட்டம், 2025-இன் கீழ் வக்ஃப் வாரியங்களில் பெண்களுக்குக் கட்டாயப் பிரதிநிதித்துவம் இல்லை.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because among Muslim members, at least two must be women."
+    },
+    // 82 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Rajya Sabha can reject or amend a Money Bill under Article 110.\n2. Rajya Sabha can reject or amend Financial Bills under Article 117.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பிரிவு 110-இன் கீழ் உள்ள பண மசோதாவை மாநிலங்களவை நிராகரிக்கவோ திருத்தவோ முடியும்.\n2. பிரிவு 117-இன் கீழ் உள்ள நிதி மசோதாக்களை மாநிலங்களவை நிராகரிக்கவோ திருத்தவோ முடியும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect (Rajya Sabha cannot reject a Money Bill, only suggest). Statement 2 is correct."
+    },
+    // 83 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. The Promotion and Regulation of Online Gaming Bill, 2025 promotes e-sports and educational games while banning online money games.\n2. The SHANTI Bill, 2025 allows limited private companies to work in the nuclear energy sector.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஆன்லைன் கேமிங் ஊக்குவிப்பு மற்றும் ஒழுங்குமுறை மசோதா, 2025 இ-ஸ்போர்ட்ஸ் மற்றும் கல்வி விளையாட்டுகளை ஊக்குவித்து ஆன்லைன் பண விளையாட்டுகளைத் தடை செய்கிறது.\n2. சாந்தி (SHANTI) மசோதா, 2025 அணுசக்தித் துறையில் வரையறுக்கப்பட்ட தனியார் நிறுவனங்கள் செயல்பட அனுமதிக்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 84 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Under the CAPF Act 2026, only 50% of Director General (DG) posts are reserved for IPS officers.\n2. Under the CAPF Act 2026, 100% of Inspector General (IG) posts are reserved for IPS officers.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. CAPF சட்டம் 2026-இன் கீழ் டிஜி (DG) பதவிகளில் 50% மட்டுமே ஐபிஎஸ் அதிகாரிகளுக்கு ஒதுக்கப்பட்டுள்ளது.\n2. CAPF சட்டம் 2026-இன் கீழ் ஐஜி (IG) பதவிகளில் 100% ஐபிஎஸ் அதிகாரிகளுக்கு ஒதுக்கப்பட்டுள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because they are swapped: IG is 50% and DG/Special DG is 100%."
+    },
+
+    // Block 22 (2, 0, 3, 1) - Bills & Acts (4)
+    // 85 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Financial Bill (I) under Article 117(1) can be introduced only in the Lok Sabha with the President's recommendation.\n2. Financial Bill (II) under Article 117(3) can be introduced in either House of Parliament without the President's prior recommendation.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பிரிவு 117(1)-இன் கீழ் நிதி மசோதா (I) குடியரசுத் தலைவரின் பரிந்துரையுடன் மக்களவையில் மட்டுமே அறிமுகப்படுத்தப்பட முடியும்.\n2. பிரிவு 117(3)-இன் கீழ் நிதி மசோதா (II) குடியரசுத் தலைவரின் முன் பரிந்துரை இன்றி இரு அவைகளிலும் அறிமுகப்படுத்தப்படலாம்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 86 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Vande Mataram is taken from Bankim Chandra Chattopadhyay's novel Anandmath, based on the Sannyasi Rebellion.\n2. The Prevention of Insults to National Honour (Amendment) Bill, 2026 prescribes a maximum jail term of 10 years for insulting Vande Mataram.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வந்தே மாதரம் சன்னியாசி கிளர்ச்சியை அடிப்படையாகக் கொண்ட பங்கிம் சந்திர சட்டோபாத்யாயின் ஆனந்தமடம் நாவலிலிருந்து எடுக்கப்பட்டது.\n2. தேசிய கௌரவத்திற்கு அவமதிப்பு தடுப்பு (திருத்த) மசோதா, 2026 வந்தே மாதரத்தை அவமதித்தால் அதிகபட்சம் 10 ஆண்டுகள் சிறைத்தண்டனை விதிக்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because the maximum jail term is up to 3 years."
+    },
+    // 87 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The Bharatiya Vayuyan Vidheyak Bill, 2024 replaces the Railways Act, 1989.\n2. The Jan Vishwas (Amendment) Bill, 2026 introduces harsher jail terms for minor technical violations.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பாரதிய வாயுயான் விதேயக் மசோதா, 2024 என்பது 1989 ரயில்வே சட்டத்திற்கு மாற்றாகக் கொண்டுவரப்பட்டது.\n2. ஜன் விஸ்வாஸ் (திருத்த) மசோதா, 2026 சிறு தொழில்நுட்ப மீறல்களுக்குக் கடுமையான சிறைத்தண்டனைகளை அறிமுகப்படுத்துகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Bharatiya Vayuyan Vidheyak replaces the Aircraft Act, 1934, and Jan Vishwas decriminalises minor offences."
+    },
+    // 88 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Article 124 of the Constitution deals with the appointment of the Vice-President.\n2. Article 124 of the Constitution deals with the establishment and constitution of the Supreme Court.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அரசியலமைப்பின் பிரிவு 124 துணைக் குடியரசுத் தலைவர் நியமனம் பற்றிக் கூறுகிறது.\n2. அரசியலமைப்பின் பிரிவு 124 உச்ச நீதிமன்றத்தின் அமைப்பு மற்றும் உருவாக்கம் பற்றிக் கூறுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect. Statement 2 is correct."
+    },
+
+    // Block 23 (1, 3, 0, 2) - Summits (4)
+    // 89 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. The 2026 SCO Summit in Bishkek transferred the 2026–27 SCO Presidency to India.\n2. The 2026 SCO Summit in Bishkek adopted the Bishkek Declaration approving 28 documents.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பிஷ்கெக்கில் நடைபெற்ற 2026 எஸ்சிஓ உச்சிமாநாடு 2026–27 எஸ்சிஓ தலைமைப் பொறுப்பை இந்தியாவிற்கு மாற்றியது.\n2. பிஷ்கெக்கில் நடைபெற்ற 2026 எஸ்சிஓ உச்சிமாநாடு 28 ஆவணங்களுக்கு ஒப்புதல் அளிக்கும் பிஷ்கெக் பிரகடனத்தை ஏற்றுக்கொண்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because Kyrgyzstan transferred the 2026–27 SCO Presidency to Pakistan. Statement 2 is correct."
+    },
+    // 90 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. India is a full founding member of the G7.\n2. Russia is currently an active member of the G7.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இந்தியா ஜி7 அமைப்பின் முழு நிறுவன உறுப்பு நாடாகும்.\n2. ரஷ்யா தற்போது ஜி7 அமைப்பின் செயலில் உள்ள உறுப்பு நாடாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. India is an invited guest (not a member), and Russia was suspended from G8 in 2014 after annexing Crimea."
+    },
+    // 91 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Mission 300, announced at the G20 Johannesburg Summit, aims to provide electricity access to 300 million Sub-Saharan Africans by 2030.\n2. The 21st G20 Summit in 2026 will be hosted by Brazil.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஜோகன்னஸ்பர்க் ஜி20 உச்சிமாநாட்டில் அறிவிக்கப்பட்ட மிஷன் 300, 2030-க்குள் 300 மில்லியன் சப்-சஹாரா ஆப்பிரிக்கர்களுக்கு மின்சாரம் வழங்க இலக்கு வைத்துள்ளது.\n2. 2026-ஆம் ஆண்டின் 21வது ஜி20 உச்சிமாநாட்டை பிரேசில் நடத்தவுள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because the 21st G20 Summit (2026) will be hosted by the United States."
+    },
+    // 92 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. The 11th BRICS Energy Ministers' Meeting in Gurugram adopted the theme 'Sarvesham Urjam' (Energy for All).\n2. India hosted the BRICS Agriculture Ministers' Meeting in Indore.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குருகிராமில் நடைபெற்ற 11வது பிரிக்ஸ் எரிசக்தி அமைச்சர்கள் கூட்டம் 'சர்வேஷாம் ஊர்ஜம்' (அனைவருக்கும் எரிசக்தி) என்ற கருப்பொருளை ஏற்றுக்கொண்டது.\n2. இந்தியா பிரிக்ஸ் வேளாண் அமைச்சர்கள் கூட்டத்தை இந்தூரில் நடத்தியது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+
+    // Block 24 (3, 2, 1, 0) - Summits (4)
+    // 93 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The world's first WHO Global Centre for Traditional Medicine is set up in New Delhi.\n2. The 2nd WHO Traditional Medicine Global Summit 2025 was hosted in Jamnagar, Gujarat.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. உலகின் முதல் உலக சுகாதார அமைப்பின் பாரம்பரிய மருத்துவ உலகளாவிய மையம் புதுடெல்லியில் அமைக்கப்பட்டுள்ளது.\n2. 2வது உலக சுகாதார அமைப்பின் பாரம்பரிய மருத்துவ உலகளாவிய உச்சிமாநாடு 2025 குஜராத்தின் ஜாம்நகரில் நடைபெற்றது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because the cities are swapped: the Global Centre is at Jamnagar, Gujarat, and the 2nd Global Summit 2025 was hosted in New Delhi."
+    },
+    // 94 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. At the 22nd ASEAN–India Summit 2025 in Kuala Lumpur, India declared 2026 as the ASEAN–India Year of Maritime Cooperation.\n2. The 46th and 47th ASEAN Summits 2025 were chaired by Malaysian Prime Minister Anwar Ibrahim.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கோலாலம்பூரில் நடைபெற்ற 22வது ஆசியான்–இந்தியா உச்சிமாநாடு 2025-இல் இந்தியா 2026-ஐ ஆசியான்–இந்தியா கடல்சார் ஒத்துழைப்பு ஆண்டாக அறிவித்தது.\n2. 46வது மற்றும் 47வது ஆசியான் உச்சிமாநாடுகள் 2025-க்கு மலேசியப் பிரதமர் அன்வர் இப்ராஹிம் தலைமை தாங்கினார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 95 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. The AI Action Summit 2025 was hosted in New Delhi, India.\n2. DeepSeek (China) was founded by Liang Wenfeng.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஏஐ ஆக்ஷன் உச்சிமாநாடு 2025 இந்தியாவின் புதுடெல்லியில் நடைபெற்றது.\n2. டீப்சீக் (சீனா) நிறுவனத்தை நிறுவியவர் லியாங் வென்ஃபெங் ஆவார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because AI Action Summit 2025 was hosted in Paris, France (co-chaired by PM Modi). Statement 2 is correct."
+    },
+    // 96 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. The AI Impact Summit 2026 in New Delhi was built around Three Sutras: People, Planet, and Progress.\n2. The World Sustainable Development Summit (WSDS) 2026 was organised by the World Economic Forum.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. புதுடெல்லியில் நடைபெற்ற ஏஐ இம்பாக்ட் உச்சிமாநாடு 2026 மக்கள், பூமி மற்றும் முன்னேற்றம் ஆகிய மூன்று சூத்திரங்களை அடிப்படையாகக் கொண்டது.\n2. உலக நிலையான வளர்ச்சி உச்சிமாநாடு (WSDS) 2026 உலகப் பொருளாதார மன்றத்தால் ஏற்பாடு செய்யப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because WSDS is organised by TERI (The Energy and Resources Institute)."
+    },
+
+    // Block 25 (0, 2, 1, 3) - Summits (4)
+    // 97 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. The 28th CSPOC-2026 in New Delhi was chaired by Lok Sabha Speaker Om Birla.\n2. The 9th Global Technology Summit 2025 was held in Bengaluru under the theme 'Bharat Next'.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. புதுடெல்லியில் நடைபெற்ற 28வது CSPOC-2026 மாநாட்டிற்கு மக்களவைத் தலைவர் ஓம் பிர்லா தலைமை தாங்கினார்.\n2. 9வது உலகளாவிய தொழில்நுட்ப உச்சிமாநாடு 2025 'பாரத் நெக்ஸ்ட்' என்ற கருப்பொருளில் பெங்களூருவில் நடைபெற்றது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because GTS 2025 was held in New Delhi under the theme 'Sambhavna'."
+    },
+    // 98 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. At the 18th BRICS Summit 2026, BRICS CONNECT was launched for gig workers.\n2. At the G20 Johannesburg Summit, PM Modi unveiled six global initiatives including the Global Traditional Knowledge Repository.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 18வது பிரிக்ஸ் உச்சிமாநாடு 2026-இல் கிக் தொழிலாளர்களுக்காக பிரிக்ஸ் கனெக்ட் தொடங்கப்பட்டது.\n2. ஜோகன்னஸ்பர்க் ஜி20 உச்சிமாநாட்டில் பிரதமர் மோடி உலகளாவிய பாரம்பரிய அறிவுக் களஞ்சியம் உட்பட ஆறு உலகளாவிய முயற்சிகளை அறிவித்தார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 99 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. The World Economic Forum (WEF) is headquartered in Davos, Switzerland.\n2. The World Economic Forum (WEF) was founded in 1971 by Klaus Schwab and is headquartered in Cologny, Switzerland.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. உலகப் பொருளாதார மன்றத்தின் (WEF) தலைமையகம் சுவிட்சர்லாந்தின் தாவோஸில் உள்ளது.\n2. உலகப் பொருளாதார மன்றம் 1971-இல் கிளாஸ் ஸ்வாப் என்பவரால் நிறுவப்பட்டது மற்றும் அதன் தலைமையகம் சுவிட்சர்லாந்தின் கொலோக்னியில் உள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect (Davos is the annual meeting venue, not HQ). Statement 2 is correct."
+    },
+    // 100 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The 2026 SCO Defence Ministers' Meeting was held in Moscow, Russia.\n2. The 1st Asian Buddhist Summit was hosted by Thailand.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 2026 எஸ்சிஓ பாதுகாப்பு அமைச்சர்கள் கூட்டம் ரஷ்யாவின் மாஸ்கோவில் நடைபெற்றது.\n2. முதலாவது ஆசிய பௌத்த உச்சிமாநாட்டை தாய்லாந்து நடத்தியது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. The 2026 SCO Defence Ministers' Meeting was held in Bishkek, Kyrgyzstan, and the 1st Asian Buddhist Summit was hosted by India in New Delhi."
+    }
+];
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+   answers = new Array(quizData.length).fill(null);
+   status = new Array(quizData.length).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 30 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    document.getElementById('out-of-text').innerText = `(Out of ${quizData.length})`;
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
